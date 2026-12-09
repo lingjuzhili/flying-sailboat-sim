@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Flying sailboat prototype",
+    "description": "A motion-logic prototype built from the simplified model: no ailerons, the left and right elevators are mechanically linked for pitch, and roll is coupled to yaw through the rudder. The first panel section shows the live chain - rudder, yaw, sideslip, sail and dihedral, roll, turn - with the three moving surfaces colour coded, flown from the keyboard or a real transmitter.",
+    "detail": "docs/DETAIL.md"
+  }
+}

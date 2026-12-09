@@ -1,0 +1,49 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  html, body { margin: 0; height: 100%; background: #000; overflow: hidden; }
+  canvas { width: 100vw; height: 100vh; object-fit: contain; display: block; }
+  #hud { position: fixed; left: 6px; top: 4px; color: #0f0; font: 12px monospace; }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="hud">loading…</div>
+<script>
+  const params = new URLSearchParams(location.search);
+  const T = parseFloat(params.get('t') || '0');
+  const SRC = params.get('src');
+  const cv = document.getElementById('c');
+  const ctx = cv.getContext('2d');
+  const hud = document.getElementById('hud');
+  const v = document.createElement('video');
+  v.src = SRC;
+  v.muted = true;
+  v.playsInline = true;
+  v.preload = 'auto';
+
+  let wanted = true;
+  function draw() {
+    if (v.readyState < 2) return;
+    cv.width = v.videoWidth || 1280;
+    cv.height = v.videoHeight || 720;
+    try { ctx.drawImage(v, 0, 0, cv.width, cv.height); } catch (e) { return; }
+    hud.textContent = 't=' + v.currentTime.toFixed(2) + ' / ' + (v.duration || 0).toFixed(2) + ' rs=' + v.readyState;
+  }
+  v.addEventListener('loadedmetadata', function () {
+    hud.textContent = 'meta ' + v.videoWidth + 'x' + v.videoHeight + ' dur ' + v.duration.toFixed(2);
+    v.currentTime = Math.min(T, Math.max(0, v.duration - 0.05));
+  });
+  v.addEventListener('seeked', function () { wanted = false; draw(); });
+  function tick() {
+    draw();
+    if (wanted) v.currentTime = Math.min(T, Math.max(0, (v.duration || T) - 0.05));
+    requestAnimationFrame(tick);
+  }
+  v.load();
+  tick();
+</script>
+</body>
+</html>

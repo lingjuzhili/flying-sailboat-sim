@@ -1,0 +1,238 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>飞行帆船样机 · Flying sailboat prototype</title>
+<style>
+  html, body { margin: 0; padding: 0; height: 100%; background: #0e1216; color: #e6eaee; }
+  #root { position: absolute; inset: 0; }
+  #probe { position: fixed; left: 0; bottom: 0; width: 100%; height: 104px; margin: 0;
+    font: 11px/1.35 ui-monospace, monospace; color: #9ef; background: #000d;
+    border: 0; padding: 4px 6px; box-sizing: border-box; z-index: 80; display: none; }
+  #preview3d { display: none; }
+  .boot-error { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+    font: 13px/1.6 system-ui, sans-serif; color: #ff9a9a; padding: 24px; text-align: center; }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<textarea id="probe" readonly></textarea>
+<script>/*@REACT@*/</script>
+<script>/*@REACTDOM@*/</script>
+<script>
+window.__FSB_STANDALONE__ = true;
+window.__FSB_ERRORS__ = [];
+window.__DSH_SPEC__ = null;
+window.__ModuleLoader__ = {
+  load: function (spec) { window.__DSH_SPEC__ = spec; }
+};
+window.addEventListener('error', function (ev) {
+  window.__FSB_ERRORS__.push(String(ev.message) + ' @' + ev.lineno + ':' + ev.colno);
+});
+try { var _ce = console.error; console.error = function () { var p = []; for (var i = 0; i < arguments.length; i++) { var a = arguments[i]; p.push(String(a && (a.stack || a.message) || a)); } window.__FSB_ERRORS__.push('console.error: ' + p.join(' ').slice(0, 900)); if (_ce) _ce.apply(console, arguments); }; } catch (e) {}
+window.addEventListener('unhandledrejection', function (ev) {
+  window.__FSB_ERRORS__.push('rejection: ' + (ev.reason && (ev.reason.message || ev.reason)));
+});
+</script>
+<script>/*@CLIENT@*/</script>
+<script>
+(function () {
+  var PROBE = /[?&]probe=1/.test(location.search);
+  var fields = {};
+  function set(k, v) { fields[k] = String(v); }
+  function flush() {
+    var lines = [];
+    for (var k in fields) lines.push(k + ': ' + fields[k]);
+    lines.push('errors: ' + window.__FSB_ERRORS__.length);
+    for (var i = 0; i < window.__FSB_ERRORS__.length; i++) lines.push('  err: ' + window.__FSB_ERRORS__[i]);
+    var box = document.getElementById('probe');
+    if (box) {
+      /* textContent, not .value: --dump-dom serialises the child text node */
+      box.textContent = lines.join('\n');
+      box.value = box.textContent;
+      box.style.display = PROBE ? 'block' : 'none';
+    }
+  }
+  window.__FSB_PROBE__ = function () { return fields; };
+
+  /** Four orthographic-ish views of the airframe, for comparing to the video. */
+  function buildGallery(plugin) {
+    var I = plugin.__internals;
+    var root = document.getElementById('root');
+    root.innerHTML = '';
+    root.style.background = '#0c1014';
+    var grid = document.createElement('div');
+    grid.style.cssText = 'position:absolute;inset:0;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:2px;background:#05070a';
+    root.appendChild(grid);
+    var views = [
+      { yaw: Math.PI * 0.5, pitch: 0.06, zoom: 0.82, label: 'SIDE' },
+      { yaw: Math.PI * 0.06, pitch: 0.10, zoom: 0.82, label: 'REAR' },
+      { yaw: Math.PI * 0.28, pitch: 0.36, zoom: 0.86, label: 'ISO' },
+      { yaw: Math.PI * 0.5, pitch: 1.35, zoom: 0.86, label: 'TOP' },
+    ];
+    var sim = I.createSim({});
+    sim.pos.y = 30;
+    sim.vel = I.v3(0, 0, -24);
+    sim.input.throttle = 0.5;
+    for (var i = 0; i < 120 * 2; i++) I.stepSim(sim, 1 / 120);
+    sim.quat = I.quat.fromEuler(0, 0, 0);
+    sim.omega = I.v3(0, 0, 0);
+    /* deflect both control surfaces so the gallery shows what moves */
+    sim.servo.elevator = 20;
+    sim.servo.rudder = 26;
+    I.stepSim(sim, 1 / 120);
+    sim.servo.elevator = 20;
+    sim.servo.rudder = 26;
+    /* keep the surface-force arrows visible in the still */
+    if (sim.forces) { sim.forces.elev = -22; sim.forces.rud = -9; }
+    /* a short burst of smoke so the trails show up in the still */
+    sim.smokeOn = true;
+    sim.quat = I.quat.fromEuler(0, 0, 0);
+    sim.omega = I.v3(0, 0, 0);
+    sim.vel = I.v3(0, 0, -26);
+    sim.pos.y = 26;
+    sim.input.throttle = 0.55;
+    for (var k2 = 0; k2 < 150; k2++) I.stepSim(sim, 1 / 120);
+    views.forEach(function (v) {
+      var cell = document.createElement('div');
+      cell.style.cssText = 'position:relative;min-width:0;min-height:0';
+      var cv = document.createElement('canvas');
+      cv.style.cssText = 'display:block;width:100%;height:100%';
+      cell.appendChild(cv);
+      grid.appendChild(cell);
+      var R = I.createRenderer(cv);
+      cv.width = 720; cv.height = 460;
+      var cam = { smoothEye: null, orbitYaw: v.yaw, orbitPitch: v.pitch, zoom: 1 };
+      sim.params.camDist = v.zoom;
+      for (var f = 0; f < 2; f++) R.render(sim, { mode: 'orbit', smoke: sim.smoke || [] }, cam);
+      var tag = document.createElement('div');
+      tag.textContent = v.label;
+      tag.style.cssText = 'position:absolute;left:8px;top:6px;font:11px monospace;color:#8fe;letter-spacing:.1em';
+      cell.appendChild(tag);
+    });
+    sim.params.camDist = 1;
+    set('gallery', views.length);
+  }
+
+  function fail(msg) {
+    var root = document.getElementById('root');
+    root.innerHTML = '<div class="boot-error">' + msg + '</div>';
+    set('fatal', msg);
+    flush();
+  }
+
+  var spec = window.__DSH_SPEC__;
+  set('standalone', true);
+  set('spec', !!spec);
+  if (!spec) { fail('client module did not load'); return; }
+
+  var registered = {};
+  var fakeCtx = {
+    effect: function (cb) { var d = cb(); return function () { if (typeof d === 'function') d(); }; },
+    on: function () { return function () {}; },
+    get: function () { return undefined; },
+    slots: {
+      inject: function (name, cb) { try { cb(); } catch (e) { window.__FSB_ERRORS__.push('inject ' + name + ': ' + e.message); } return function () {}; },
+      register: function (opts, comp) { registered[opts.name + ':' + (opts.key || opts.id)] = comp; return function () {}; },
+    },
+    locale: {
+      register: function () { return function () {}; },
+      bind: function () { return function (k) { return k; }; },
+      getSnapshot: function () { return { id: 'zh-CN', locale: 'zh-CN' }; },
+      subscribe: function () { return function () {}; },
+    },
+    layout: { selectPanel: function () {} },
+    timer: { timeout: function () { return function () {}; }, interval: function () { return function () {}; } },
+  };
+
+  var plugin;
+  try {
+    plugin = spec.factory(function (name) {
+      if (name === 'react') return window.React;
+      throw new Error('unexpected require: ' + name);
+    });
+    set('plugin', true);
+  } catch (err) { fail('factory threw: ' + err.message); return; }
+
+  try { plugin.apply(fakeCtx); set('apply', true); } catch (err) { set('apply', false); set('applyError', err.message); }
+
+  var Panel = registered['main:flying-sailboat-sim'];
+  set('panel', !!Panel);
+  if (!Panel) { fail('main panel was not registered'); return; }
+
+  var root = document.getElementById('root');
+  try {
+    ReactDOM.createRoot(root).render(React.createElement(Panel));
+    set('rendered', true);
+  } catch (err) { fail('render threw: ' + err.message); return; }
+
+  /* ?demo=1 drives the real key path so a screenshot shows the logic chain live */
+  if (/[?&]demo=1/.test(location.search)) {
+    var key = function (type, k) {
+      try { window.dispatchEvent(new KeyboardEvent(type, { key: k, bubbles: true })); } catch (e) {}
+    };
+    setTimeout(function () { key('keydown', 'r'); }, 400);
+    setTimeout(function () { key('keydown', 'w'); }, 3600);
+    setTimeout(function () { key('keyup', 'w'); }, 4600);
+    setTimeout(function () { key('keyup', 'r'); }, 5200);
+    setTimeout(function () { key('keydown', 'd'); }, 6200);
+  }
+
+  setTimeout(function () {
+    /* ---------------- model gallery (?gallery=1) ---------------- */
+    if (/[?&]gallery=1/.test(location.search)) {
+      try { buildGallery(plugin); } catch (e) { window.__FSB_ERRORS__.push('gallery: ' + e.message); }
+      flush();
+      return;
+    }
+    var canvas = root.querySelector('canvas');
+    set('nodes', root.querySelectorAll('*').length);
+    set('canvas', canvas ? 'true ' + canvas.width + 'x' + canvas.height : 'false');
+    set('fallback', !!root.querySelector('.fb-fallback'));
+    set('sections', Array.prototype.slice.call(root.querySelectorAll('.fb-sec-title')).map(function (n) { return n.textContent; }).join(' | '));
+    set('channels', root.querySelectorAll('.fb-ch-row').length);
+    set('sliders', root.querySelectorAll('.fb-slider').length);
+    set('hud', !!root.querySelector('.fb-hud'));
+
+    /* exercise the renderer directly so the probe proves a real GL draw */
+    try {
+      var I = plugin.__internals;
+      var shot = document.createElement('canvas');
+      shot.width = 1100; shot.height = 700;
+      shot.id = 'preview3d';
+      document.body.appendChild(shot);
+      var R = I.createRenderer(shot);
+      set('renderer', !!(R && R.ok) + (R && R.error ? ' ' + R.error : ''));
+      if (R && R.ok) {
+        var sim = I.createSim({});
+        sim.pos.y = 30;
+        sim.vel = I.v3(0, 0, -26);
+        sim.input.throttle = 0.7;
+        for (var i = 0; i < 120 * 2; i++) I.stepSim(sim, 1 / 120);
+        var cam = { smoothEye: null, smoothT: 1, orbitYaw: 0.85, orbitPitch: 0.22, zoom: 1 };
+        var err = null;
+        try {
+          for (var f = 0; f < 3; f++) { I.stepSim(sim, 1 / 120); R.render(sim, { mode: 'orbit', smoke: [] }, cam); }
+        } catch (e) { err = e; }
+        set('drawError', err ? err.message : 'none');
+        var gl2 = shot.getContext('webgl');
+        set('glAfterFrames', gl2 ? gl2.getError() : 'no ctx');
+        var px = null;
+        try {
+          var buf = new Uint8Array(4);
+          gl2.readPixels(Math.floor(shot.width / 2), Math.floor(shot.height / 2), 1, 1, gl2.RGBA, gl2.UNSIGNED_BYTE, buf);
+          px = buf[0] + ',' + buf[1] + ',' + buf[2];
+        } catch (e) { px = 'read error'; }
+        set('centerPixel', px);
+      }
+    } catch (e) {
+      set('exerciseError', e.message);
+    }
+    flush();
+    document.title = 'ready ' + (fields.nodes || 0);
+  }, 1500);
+})();
+</script>
+</body>
+</html>

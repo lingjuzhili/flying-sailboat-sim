@@ -1,0 +1,3 @@
+- insert:
+    - id: flying-sailboat-sim
+      name: '@local/flying-sailboat-sim'
