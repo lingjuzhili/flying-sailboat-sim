@@ -2,3 +2,5 @@
 *.log
 .DS_Store
 backup/
+tools/__pycache__/
+*.pyc
