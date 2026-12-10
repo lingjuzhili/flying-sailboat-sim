@@ -1,4 +1,4 @@
-﻿    /* ================================================================== *
+    /* ================================================================== *
      * 4. Flight model: 6-DOF rigid body with coefficient-based aero.
      * ================================================================== */
     const SIM_DT = 1 / 120;
@@ -195,7 +195,7 @@
       /* ---- forces (body frame) ---- */
       const AR = (b * b) / Math.max(0.2, S);
       const CLalpha = (2 * Math.PI * AR) / (AR + 2);
-      const stallA = 30 * DEG;   // measured: the airframe keeps flying to +30 deg
+      const stallA = 40 * DEG;   // the airframe is controllable right up to +40 deg
       let CL = CLalpha * alpha;
       // slender-body vortex lift keeps the big-alpha pull alive
       const vortex = Math.sin(alpha) * Math.sin(alpha) * Math.cos(alpha) * 2.35;
@@ -251,7 +251,10 @@
        * Full throttle:  167 N / 0.4247 = 393 Pa  (vs 138 Pa at 15 m/s!)    */
       const A_DISK = 2 * Math.PI * 0.26 * 0.26;
       const qSlip = (Math.max(0, T) / A_DISK) * clamp(P.slipWash === undefined ? 1 : P.slipWash, 0, 2);
-      const qScT = (qd + qSlip) * S * c;   // elevator dynamic pressure
+      /* the elevators sit behind the props, but only the inboard part of the
+       * tailplane is really in the core of the wake, so they get less of it */
+      const pitchWash = clamp(P.pitchWash === undefined ? 0.75 : P.pitchWash, 0, 2);
+      const qScT = (qd + qSlip * pitchWash) * S * c;   // elevator dynamic pressure
       const qSbT = (qd + qSlip) * S * b;   // rudder dynamic pressure
       /* the rudder's roll couple only gets part of the wash: the fin sits a
        * little above the prop axis, and full wash here made the airframe snap-roll */
@@ -275,15 +278,15 @@
        * derivatives keep the plain freestream q. */
       let Mx = qSc * (0.062                              // camber
         - (0.70 + 0.28 * sailBoost) * alpha                     // static margin
-        - 15.0 * qHat)                                          // pitch damping
-        + qScT * 0.72 * de;                                     // linked elevators
+        - 17.5 * qHat)                                          // pitch damping
+        + qScT * 0.60 * de;                                     // linked elevators
       let My = qSb * (-(0.80 + 0.55 * sailBoost) * beta       // weathercock
         - 1.30 * rHat)                                          // yaw damping
         - qSbT * 0.155 * dr;                                    // rudder
       /* the control surfaces push back with a real force: turn the elevator and
        * rudder moments into an equivalent force at their hinges, so the overlay
        * can draw a small arrow right on the panel that produced them */
-      sim.forces.elev = -(qScT * 0.72 * de) / 5.0;   // scaled so the arrow stays small
+      sim.forces.elev = -(qScT * 0.60 * de) / 5.0;   // scaled so the arrow stays small
       sim.forces.rud = -(qSbT * 0.155 * dr) / 5.0;   // scaled to match
 
       const dihedralRoll = qSb * (0.10 + 0.03 * sailBoost) * beta;
@@ -344,7 +347,9 @@
       const rdot = (Mz + (Ix - Iy) * p * q) / Iz;
 
       /* ---- integrate rotation ---- */
-      sim.omega.x = clamp(sim.omega.x + pdot * dt, -5.0, 5.0);
+      /* 4.2 rad/s = 240 deg/s is as fast as a 12 kg model should ever pitch;
+       * the old 5.0 limit let a full pull snap straight past anything flyable */
+      sim.omega.x = clamp(sim.omega.x + pdot * dt, -4.2, 4.2);
       sim.omega.y = clamp(sim.omega.y + qdot * dt, -5.0, 5.0);
       sim.omega.z = clamp(sim.omega.z + rdot * dt, -7.0, 7.0);
       const w = sim.omega;
