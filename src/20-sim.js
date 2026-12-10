@@ -240,6 +240,24 @@
       const c = 0.55;
       const qSc = qd * S * c;
       const qSb = qd * S * b;
+
+      /* ---- prop wash over the tail ------------------------------------- *
+       * The two counter-rotating props sit right in front of the wing, the
+       * elevators and the fin, so every control surface sees the freestream
+       * PLUS the slipstream. Momentum theory: the extra dynamic pressure in
+       * the wake is  dp = T / A_disk, independent of airspeed, so at low
+       * speed the surfaces stay effective instead of fading with q.
+       *   A_disk = 2 * pi * r^2, r = 0.26 m  ->  0.4247 m^2
+       * Full throttle:  167 N / 0.4247 = 393 Pa  (vs 138 Pa at 15 m/s!)    */
+      const A_DISK = 2 * Math.PI * 0.26 * 0.26;
+      const qSlip = (Math.max(0, T) / A_DISK) * clamp(P.slipWash === undefined ? 1 : P.slipWash, 0, 2);
+      const qScT = (qd + qSlip) * S * c;   // elevator dynamic pressure
+      const qSbT = (qd + qSlip) * S * b;   // rudder dynamic pressure
+      /* the rudder's roll couple only gets part of the wash: the fin sits a
+       * little above the prop axis, and full wash here made the airframe snap-roll */
+      const qSbR = (qd + 0.55 * qSlip) * S * b;
+      sim.diag.qSlip = qSlip;
+
       const de = sim.servo.elevator / 35;                        // +1 = pull
       const dr = sim.servo.rudder / 35;                          // +1 = right rudder
       const vRef = Math.max(6, V);
@@ -252,21 +270,24 @@
        * elevators; yaw comes from the rudder; roll is a coupling of the two:
        * the rudder's own side force on the high vertical tail banks the model,
        * and the resulting sideslip makes the big sail and the dihedral roll it
-       * further, so one rudder command turns and banks together. */
-      let Mx = qSc * (0.062 + 0.64 * de                      // linked elevators
+       * further, so one rudder command turns and banks together.
+       * The control terms use qScT/qSbT (freestream + slipstream), the airframe
+       * derivatives keep the plain freestream q. */
+      let Mx = qSc * (0.062                              // camber
         - (0.70 + 0.28 * sailBoost) * alpha                     // static margin
-        - 15.0 * qHat);                                         // pitch damping
+        - 15.0 * qHat)                                          // pitch damping
+        + qScT * 0.72 * de;                                     // linked elevators
       let My = qSb * (-(0.80 + 0.55 * sailBoost) * beta       // weathercock
-        - 0.11 * dr                                             // rudder
-        - 1.30 * rHat);                                         // yaw damping
+        - 1.30 * rHat)                                          // yaw damping
+        - qSbT * 0.155 * dr;                                    // rudder
       /* the control surfaces push back with a real force: turn the elevator and
        * rudder moments into an equivalent force at their hinges, so the overlay
        * can draw a small arrow right on the panel that produced them */
-      sim.forces.elev = -(qSc * 0.64 * de) / 5.0;    // scaled so the arrow stays small
-      sim.forces.rud = -(qSb * 0.11 * dr) / 5.0;     // scaled to match
+      sim.forces.elev = -(qScT * 0.72 * de) / 5.0;   // scaled so the arrow stays small
+      sim.forces.rud = -(qSbT * 0.155 * dr) / 5.0;   // scaled to match
 
       const dihedralRoll = qSb * (0.10 + 0.03 * sailBoost) * beta;
-      const rudderRoll = -clamp(P.rudderBank, 0, 2.5) * 0.115 * qSb * dr;
+      const rudderRoll = -clamp(P.rudderBank, 0, 2.5) * 0.115 * qSbR * dr;
       let Mz = dihedralRoll + rudderRoll + sailSideRoll - 1.35 * qSb * pHat;
       sim.diag.Mx = Mx;
       sim.diag.My = My;
