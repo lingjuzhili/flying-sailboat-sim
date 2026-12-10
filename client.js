@@ -2372,9 +2372,9 @@ void main() {
       })();
 
       /* ---- camera helpers ---- */
-      /* the pilot stands just off the runway edge, a little behind the threshold */
-      /* standing on the sand, looking across the runway toward the water */
-      const SPECTATOR = { eye: v3(31.0, 1.72, 34) };
+      /* the pilot stands on the apron, level with the middle of the runway,
+       * on the right-hand side of the centreline as he faces down the strip */
+      const SPECTATOR = { eye: v3(14.6, 1.72, 0.0) };
 
 
       function cameraPose(sim, view, camState) {
