@@ -303,6 +303,7 @@
         /* the force arrows are labelled with HTML so the text always faces the
          * screen: one absolutely positioned span per label, moved every frame */
         const LABELS = [
+          { key: 'cg', text: '重心', color: '#ff6b6b' },
           { key: 'lift', text: '升力', color: '#5af28c' },
           { key: 'thrust', text: '推力', color: '#ff941f' },
           { key: 'drag', text: '阻力', color: '#5aaeff' },

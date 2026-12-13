@@ -1,4 +1,4 @@
-    /* ================================================================== *
+﻿    /* ================================================================== *
      * 6. WebGL renderer: procedural sky, lakeside field, the airframe,
      *    smoke trails and four camera views.
      * ================================================================== */
@@ -803,6 +803,11 @@ void main() {
           parts.push({ key: 'shell' + s.c, model: mat, twoSided: true });
         }
 
+        /* ---- centre of gravity: 10 cm ahead of the lift arrow, on the motor
+         * axis (y = 0.13), drawn through the hull so it always reads ------ */
+        const cgWorld = vadd(sim.pos, quatRotate(sim.quat, v3(0, 0.13, -0.50)));
+        parts.push({ key: 'cgMark', model: m4translate(cgWorld), onTop: true, twoSided: true });
+
         /* ---- force arrows: world-space, semi-transparent, length ∝ magnitude */
         const labels = [];
         if (view.forces !== false && sim.forces) {
@@ -837,6 +842,7 @@ void main() {
           const anchor = function (lx, ly, lz) {
             return vadd(sim.pos, quatRotate(q2, v3(lx, ly, lz)));
           };
+          labels.push({ key: 'cg', at: vadd(cgWorld, v3(0, 0.12, 0)) });
           /* lift: a quarter of the hull length ahead of the CG, above the deck */
           put('arrowLift', upB, Math.abs(F.lift), 0.42, anchor(0, 0.40, -0.40), 1, 'lift');
           /* thrust: on the motor axis, ahead of the prop discs */
@@ -873,6 +879,7 @@ void main() {
           gl.uniformMatrix3fv(litLoc.normalMat, false, new Float32Array(m4normalMat(model)));
           gl.uniform1f(litLoc.starMask, part.starMask || 0);
           const alpha = part.alpha === undefined ? 1 : part.alpha;
+          if (part.onTop) gl.disable(gl.DEPTH_TEST);
           if (part.twoSided) gl.disable(gl.CULL_FACE);
           if (alpha < 1) {
             gl.enable(gl.BLEND);
@@ -891,6 +898,7 @@ void main() {
           if (alpha < 1) {
             gl.disable(gl.BLEND);
           }
+          if (part.onTop) gl.enable(gl.DEPTH_TEST);
           gl.enable(gl.CULL_FACE);
         }
         gl.disable(gl.CULL_FACE);

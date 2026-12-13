@@ -86,7 +86,7 @@ ok(!!I, 'internals exposed');
 const ASM = I.getAssembly();
 const names = Object.keys(ASM.parts).sort();
 const surfaces = names.filter(function (n) {
-  return n !== 'body' && n !== 'pod' && n.indexOf('prop') !== 0 && n.indexOf('arrow') !== 0 && n.indexOf('tree') !== 0 && n.indexOf('shell') !== 0;
+  return n !== 'body' && n !== 'pod' && n.indexOf('prop') !== 0 && n.indexOf('arrow') !== 0 && n.indexOf('tree') !== 0 && n.indexOf('shell') !== 0 && n.indexOf('cgMark') !== 0;
 });
 ok(surfaces.length >= 3, 'airframe plus the separated control surfaces', names.join(','));
 ok(names.indexOf('propF') >= 0 && names.indexOf('propR') >= 0, 'coaxial propellers are separate parts', names.join(','));

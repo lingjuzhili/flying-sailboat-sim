@@ -1368,6 +1368,29 @@ const GEOM_DATA = {
     /* six shell tints, shared by the packer and the scatter table */
     const SHELL_COLORS = [PAL.shell1, PAL.shell2, PAL.shell3];
 
+    /* ---- centre-of-gravity marker: a checkered octahedron ----------------- */
+    function buildCgMark() {
+      const r = 0.085;
+      const V = [[r, 0, 0], [-r, 0, 0], [0, r, 0], [0, -r, 0], [0, 0, r], [0, 0, -r]];
+      const F = [[0, 2, 4], [0, 4, 3], [0, 3, 5], [0, 5, 2],
+                 [1, 4, 2], [1, 3, 4], [1, 5, 3], [1, 2, 5]];
+      const mesh = makeMesh(24, 8);
+      const p = mesh.pos, ix = mesh.idx;
+      const white = [0.95, 0.95, 0.92], red = [0.87, 0.16, 0.14];
+      for (let f = 0; f < F.length; f++) {
+        const c = f % 2 === 0 ? red : white;
+        for (let k = 0; k < 3; k++) {
+          const v = f * 3 + k;
+          const src = V[F[f][k]];
+          p[v * 3] = src[0]; p[v * 3 + 1] = src[1]; p[v * 3 + 2] = src[2];
+          mesh.col[v * 3] = c[0]; mesh.col[v * 3 + 1] = c[1]; mesh.col[v * 3 + 2] = c[2];
+          mesh.gls[v] = 0.28;
+        }
+        ix[f * 3] = f * 3; ix[f * 3 + 1] = f * 3 + 1; ix[f * 3 + 2] = f * 3 + 2;
+      }
+      computeNormals(mesh);
+      return mesh;
+    }
     /* ---- vegetation: a trunk plus stacked cones, or a squat bush ------- */
     function buildTree(kind) {
       const seg = 6;
@@ -1485,6 +1508,7 @@ const GEOM_DATA = {
         parts.treeTree = buildTree('tree');
         parts.treeBush = buildTree('bush');
         parts.treeBlossom = buildTree('blossom');
+        parts.cgMark = buildCgMark();
         for (let si = 0; si < SHELL_COLORS.length; si++) parts['shell' + si] = buildShell(SHELL_COLORS[si]);
         const src = GEOM_DATA.hinges || {};
         for (const key in src) {
@@ -1510,6 +1534,7 @@ const GEOM_DATA = {
       parts.treeTree = buildTree('tree');
       parts.treeBush = buildTree('bush');
       parts.treeBlossom = buildTree('blossom');
+      parts.cgMark = buildCgMark();
       for (let si = 0; si < SHELL_COLORS.length; si++) parts['shell' + si] = buildShell(SHELL_COLORS[si]);
       HINGE.elevatorL = { point: v3(-0.40, WING.y + 0.04, ELEV.hingeZ), axis: v3(1, 0, 0) };
       HINGE.elevatorR = { point: v3(0.40, WING.y + 0.04, ELEV.hingeZ), axis: v3(1, 0, 0) };
@@ -2146,7 +2171,7 @@ const GEOM_DATA = {
       return out.join('\n');
     }
 
-    /* ================================================================== *
+﻿    /* ================================================================== *
      * 6. WebGL renderer: procedural sky, lakeside field, the airframe,
      *    smoke trails and four camera views.
      * ================================================================== */
@@ -2951,6 +2976,11 @@ void main() {
           parts.push({ key: 'shell' + s.c, model: mat, twoSided: true });
         }
 
+        /* ---- centre of gravity: 10 cm ahead of the lift arrow, on the motor
+         * axis (y = 0.13), drawn through the hull so it always reads ------ */
+        const cgWorld = vadd(sim.pos, quatRotate(sim.quat, v3(0, 0.13, -0.50)));
+        parts.push({ key: 'cgMark', model: m4translate(cgWorld), onTop: true, twoSided: true });
+
         /* ---- force arrows: world-space, semi-transparent, length ∝ magnitude */
         const labels = [];
         if (view.forces !== false && sim.forces) {
@@ -2985,6 +3015,7 @@ void main() {
           const anchor = function (lx, ly, lz) {
             return vadd(sim.pos, quatRotate(q2, v3(lx, ly, lz)));
           };
+          labels.push({ key: 'cg', at: vadd(cgWorld, v3(0, 0.12, 0)) });
           /* lift: a quarter of the hull length ahead of the CG, above the deck */
           put('arrowLift', upB, Math.abs(F.lift), 0.42, anchor(0, 0.40, -0.40), 1, 'lift');
           /* thrust: on the motor axis, ahead of the prop discs */
@@ -3021,6 +3052,7 @@ void main() {
           gl.uniformMatrix3fv(litLoc.normalMat, false, new Float32Array(m4normalMat(model)));
           gl.uniform1f(litLoc.starMask, part.starMask || 0);
           const alpha = part.alpha === undefined ? 1 : part.alpha;
+          if (part.onTop) gl.disable(gl.DEPTH_TEST);
           if (part.twoSided) gl.disable(gl.CULL_FACE);
           if (alpha < 1) {
             gl.enable(gl.BLEND);
@@ -3039,6 +3071,7 @@ void main() {
           if (alpha < 1) {
             gl.disable(gl.BLEND);
           }
+          if (part.onTop) gl.enable(gl.DEPTH_TEST);
           gl.enable(gl.CULL_FACE);
         }
         gl.disable(gl.CULL_FACE);
@@ -3455,6 +3488,7 @@ void main() {
         /* the force arrows are labelled with HTML so the text always faces the
          * screen: one absolutely positioned span per label, moved every frame */
         const LABELS = [
+          { key: 'cg', text: '重心', color: '#ff6b6b' },
           { key: 'lift', text: '升力', color: '#5af28c' },
           { key: 'thrust', text: '推力', color: '#ff941f' },
           { key: 'drag', text: '阻力', color: '#5aaeff' },

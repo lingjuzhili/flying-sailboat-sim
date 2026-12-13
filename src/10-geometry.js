@@ -322,6 +322,29 @@
     /* six shell tints, shared by the packer and the scatter table */
     const SHELL_COLORS = [PAL.shell1, PAL.shell2, PAL.shell3];
 
+    /* ---- centre-of-gravity marker: a checkered octahedron ----------------- */
+    function buildCgMark() {
+      const r = 0.085;
+      const V = [[r, 0, 0], [-r, 0, 0], [0, r, 0], [0, -r, 0], [0, 0, r], [0, 0, -r]];
+      const F = [[0, 2, 4], [0, 4, 3], [0, 3, 5], [0, 5, 2],
+                 [1, 4, 2], [1, 3, 4], [1, 5, 3], [1, 2, 5]];
+      const mesh = makeMesh(24, 8);
+      const p = mesh.pos, ix = mesh.idx;
+      const white = [0.95, 0.95, 0.92], red = [0.87, 0.16, 0.14];
+      for (let f = 0; f < F.length; f++) {
+        const c = f % 2 === 0 ? red : white;
+        for (let k = 0; k < 3; k++) {
+          const v = f * 3 + k;
+          const src = V[F[f][k]];
+          p[v * 3] = src[0]; p[v * 3 + 1] = src[1]; p[v * 3 + 2] = src[2];
+          mesh.col[v * 3] = c[0]; mesh.col[v * 3 + 1] = c[1]; mesh.col[v * 3 + 2] = c[2];
+          mesh.gls[v] = 0.28;
+        }
+        ix[f * 3] = f * 3; ix[f * 3 + 1] = f * 3 + 1; ix[f * 3 + 2] = f * 3 + 2;
+      }
+      computeNormals(mesh);
+      return mesh;
+    }
     /* ---- vegetation: a trunk plus stacked cones, or a squat bush ------- */
     function buildTree(kind) {
       const seg = 6;
@@ -439,6 +462,7 @@
         parts.treeTree = buildTree('tree');
         parts.treeBush = buildTree('bush');
         parts.treeBlossom = buildTree('blossom');
+        parts.cgMark = buildCgMark();
         for (let si = 0; si < SHELL_COLORS.length; si++) parts['shell' + si] = buildShell(SHELL_COLORS[si]);
         const src = GEOM_DATA.hinges || {};
         for (const key in src) {
@@ -464,6 +488,7 @@
       parts.treeTree = buildTree('tree');
       parts.treeBush = buildTree('bush');
       parts.treeBlossom = buildTree('blossom');
+      parts.cgMark = buildCgMark();
       for (let si = 0; si < SHELL_COLORS.length; si++) parts['shell' + si] = buildShell(SHELL_COLORS[si]);
       HINGE.elevatorL = { point: v3(-0.40, WING.y + 0.04, ELEV.hingeZ), axis: v3(1, 0, 0) };
       HINGE.elevatorR = { point: v3(0.40, WING.y + 0.04, ELEV.hingeZ), axis: v3(1, 0, 0) };
