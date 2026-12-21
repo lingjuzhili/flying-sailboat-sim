@@ -1,8 +1,8 @@
-{
+﻿{
   "name": "@local/flying-sailboat-sim",
   "version": "1.0.0",
   "private": false,
-  "license": "MIT",
+  "license": "PolyForm-Noncommercial-1.0.0",
   "repository": {
     "type": "git",
     "url": "https://github.com/your-name/flying-sailboat-sim.git"
