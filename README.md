@@ -2,7 +2,7 @@
 
 一个跑在浏览器里的**飞行帆船（flying sailboat）航模模拟器**：6 自由度飞行动力学、程序化生成的海岛场景、可开关的红色拉烟、实时力矢量可视化。用键盘、手柄或真实遥控器（USB Joystick 模式）都能飞。
 
-**在线玩**：把仓库发布到 GitHub Pages / Netlify 后，打开 `https://<你的用户名>.github.io/<仓库名>/` 即可（见下方「发布」）。
+**在线玩**：<https://lingjuzhili.github.io/flying-sailboat-sim/> · **仓库**：<https://github.com/lingjuzhili/flying-sailboat-sim>
 
 ![screenshot](docs/screenshot.png)
 
@@ -10,7 +10,7 @@
 
 ## 在线打开 / 本地打开
 
-- **在线**：发布后直接在电脑浏览器打开链接，无需安装任何东西，也不需要插件宿主。
+- **在线**：直接在电脑浏览器打开 <https://lingjuzhili.github.io/flying-sailboat-sim/>，无需安装任何东西，也不需要插件宿主。
 - **本地**：下载仓库，双击根目录的 `index.html` 即可离线运行（单文件 451 KB，含全部代码与模型，不请求网络）。
 
 推荐浏览器：Chrome / Edge / Firefox 近两年的版本（需要 WebGL）。

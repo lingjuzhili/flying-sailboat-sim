@@ -5,7 +5,7 @@
   "license": "PolyForm-Noncommercial-1.0.0",
   "repository": {
     "type": "git",
-    "url": "https://github.com/your-name/flying-sailboat-sim.git"
+    "url": "https://github.com/lingjuzhili/flying-sailboat-sim.git"
   },
   "description": "Browser flight simulator of a flying sailboat: six-degree-of-freedom flight model, procedural island scene, smoke and force visualisation. Fly it with a keyboard, a gamepad or a real RC transmitter.",
   "type": "module",
