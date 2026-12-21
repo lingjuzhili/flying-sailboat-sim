@@ -230,7 +230,8 @@ window.addEventListener('unhandledrejection', function (ev) {
       set('exerciseError', e.message);
     }
     flush();
-    document.title = 'ready ' + (fields.nodes || 0);
+    /* the ready-N title is a probe-run artefact; ordinary visitors keep the real title */
+    if (PROBE) document.title = 'ready ' + (fields.nodes || 0);
   }, 1500);
 })();
 </script>

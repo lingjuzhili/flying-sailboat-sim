@@ -3755,7 +3755,7 @@ void main() {
   position: absolute; left: 12px; top: 12px; pointer-events: none;
   display: flex; flex-direction: column; gap: 3px;
   padding: 7px 10px; border-radius: 8px;
-  background: rgba(8, 12, 15, .48); backdrop-filter: blur(3px);
+  background: rgba(8, 12, 15, .48); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px);
   border: 1px solid rgba(255,255,255,.08); font-variant-numeric: tabular-nums;
 }
 .fb-hud-row { display: flex; align-items: baseline; gap: 5px; }

@@ -48,6 +48,33 @@
 - **红色拉烟**：从左右翼尖喷出，用"离涡心越近转得越快"的速度分布模拟翼尖涡，烟带会卷成螺旋。
 - 坠毁后 1.6 秒自动回到跑道起点。
 
+## 浏览器兼容性
+
+2026-12 在 Windows 上用无头真跑的方式测过（`node tools/check-browsers.cjs`，见下）：
+
+| 浏览器 | 版本 | WebGL 渲染 | 面板 / 7 个分区 | 运行时报错 | 结果 |
+|---|---|---|---|---|---|
+| Microsoft Edge | 159.0.4402.72 | ✅ | ✅ 264 节点 | 0 | **通过** |
+| Google Chrome | 159.0.8154.59 | ✅ | ✅ 264 节点 | 0 | **通过** |
+| Mozilla Firefox | 119.0 | ✅ | ✅ 264 节点 | 0；动画循环 70+ 帧 | **通过** |
+
+三个浏览器的中心像素读回值完全一致（137,144,157），说明 WebGL 场景画的是同一个东西。
+
+- **Safari 没有在 Windows 上实测**（Windows 没有现代 Safari）。静态审查：只用了 **WebGL 1**（不依赖 WebGL 2 / 扩展）、语法为 ES2015 级别（class / const / 模板字符串 / Set / 展开，没有可选链、nullish、箭头函数、async）、CSS 只用到 flex gap / `inset` / CSS 变量 / `backdrop-filter`（已补 `-webkit-` 前缀）。按这些特性的最低版本推算，**Safari 15+（2021 年秋以后）应可正常运行**；Safari 14 可能有个别布局差异。iOS / iPadOS 未测。
+- **必须支持 WebGL**：不支持时页面会显示一条降级提示，不会白屏。
+- `file://` 直接双击打开在 Chrome / Edge / Firefox 都可以（页面完全自包含，不请求任何网络资源）；不需要起服务器。
+- 手柄走浏览器 Gamepad API，三家都支持；没有手柄时键盘 / 鼠标照常可用。
+- Firefox 119 是 2023 年的版本，已经能通过全部探针项，说明更新的 Firefox 也没问题。
+
+### 复跑兼容性检查
+
+```bash
+node tools/check-browsers.cjs           # 自动发现 Edge / Chrome / Firefox 并逐一跑
+node tools/check-browsers.cjs firefox   # 只测某一个（edge / chrome / firefox）
+```
+
+Chromium 系用 `?probe=1` + `--dump-dom` 读内置探针；Firefox 用本地 HTTP + 注入的 beacon 回传同一份探针（还会统计 `requestAnimationFrame` 帧数确认动画循环在跑）。每个通过的浏览器会在 `standalone/` 里留一张 `check-<浏览器>.png` 截图。
+
 ## 目录结构
 
 ```
@@ -63,8 +90,9 @@ docs/                     文档与截图
 
 ```bash
 node tools/build.cjs        # 生成 client.js 与 standalone/flying-sailboat.html
-node tools/selftest.cjs     # 135 项无头自检
+node tools/selftest.cjs     # 139 项无头自检
 node tools/check-standalone.cjs   # 用 Edge 无头真跑一遍出图检查
+node tools/check-browsers.cjs     # Edge / Chrome / Firefox 三个浏览器逐一探针测试
 ```
 
 构建后把 `standalone/flying-sailboat.html` 复制成根目录的 `index.html` 再提交即可。
