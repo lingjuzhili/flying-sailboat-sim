@@ -1,4 +1,4 @@
-﻿/**
+/**
  * Build client.js from the source parts.
  *
  *   node tools/build.js

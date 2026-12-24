@@ -1,4 +1,4 @@
-﻿"""Pack 重拓扑2.fbx (via per-object OBJ) and cut its control surfaces out.
+"""Pack 重拓扑2.fbx (via per-object OBJ) and cut its control surfaces out.
 
 The surfaces are welded to the body in this file, so they are found by a hybrid
 rule: a triangle belongs to a surface when it sits in the surface's region AND is

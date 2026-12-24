@@ -1,4 +1,4 @@
-﻿    /* ================================================================== *
+    /* ================================================================== *
      * 3. Geometry: a simplified airframe generated in code.
      *
      *    The shape follows the finished model: a boat hull as the lifting body,

@@ -1,4 +1,4 @@
-﻿/*
+/*
   Import 重拓扑2.fbx into 3ds Max (batch), log every object and export each
   one to its own OBJ so the simulator packer can treat them as separate parts.
 

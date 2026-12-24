@@ -1,4 +1,4 @@
-﻿# 飞行帆船样机 · Flying Sailboat Sim
+# 飞行帆船样机 · Flying Sailboat Sim
 
 一个跑在浏览器里的**飞行帆船（flying sailboat）航模模拟器**：6 自由度飞行动力学、程序化生成的海岛场景、可开关的红色拉烟、实时力矢量可视化。用键盘、手柄或真实遥控器（USB Joystick 模式）都能飞。
 

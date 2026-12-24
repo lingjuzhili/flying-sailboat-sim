@@ -1,4 +1,4 @@
-﻿/*
+/*
   Reduce 测试模型2.obj inside 3ds Max (batch) to ~50k triangles, export OBJ.
 
   Property names confirmed on this install:

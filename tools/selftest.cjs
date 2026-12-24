@@ -1,4 +1,4 @@
-﻿/**
+/**
  * Headless self-test for the simplified-model simulator.
  *
  *   node tools/selftest.cjs

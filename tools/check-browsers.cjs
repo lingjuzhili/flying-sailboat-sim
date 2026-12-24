@@ -1,4 +1,4 @@
-﻿/**
+/**
  * Cross-browser smoke test for the standalone page.
  *
  *   node tools/check-browsers.cjs

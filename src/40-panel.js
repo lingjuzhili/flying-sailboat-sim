@@ -1,4 +1,4 @@
-﻿    /* ================================================================== *
+    /* ================================================================== *
      * 7. Panel UI — built around the motion logic, not the trim details.
      * ================================================================== */
     const ReactBase = (React && React.Component) ? React.Component : (function () {

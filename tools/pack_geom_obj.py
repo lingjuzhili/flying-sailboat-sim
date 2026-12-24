@@ -1,4 +1,4 @@
-﻿"""Pack the OBJ model into geom-data.js with a quadric decimation (pyfqmr).
+"""Pack the OBJ model into geom-data.js with a quadric decimation (pyfqmr).
 
 Source: 测试模型2.obj (3ds Max export, 1.22 M verts / 2.44 M tris, no UVs).
 The OBJ is Z-up but exported with Z pointing *down* (the sail lives at -Z), the

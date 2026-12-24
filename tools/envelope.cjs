@@ -1,4 +1,4 @@
-﻿'use strict';
+'use strict';
 /** Flight-envelope probe at altitude, with a simple altitude-hold for trim. */
 const fs = require('fs');
 const path = require('path');

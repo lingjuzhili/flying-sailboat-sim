@@ -1,4 +1,4 @@
-﻿/**
+/**
  * 飞行帆船样机 — Flying Sailboat Prototype (3D)
  *
  * A self-contained DSH Web client plugin. Everything the user sees is generated
@@ -709,7 +709,7 @@ const GEOM_DATA = {
 };
 
 
-﻿    /* ================================================================== *
+    /* ================================================================== *
      * 3. Geometry: a simplified airframe generated in code.
      *
      *    The shape follows the finished model: a boat hull as the lifting body,
@@ -1836,7 +1836,7 @@ const GEOM_DATA = {
       return out.join('\n');
     }
 
-﻿    /* ================================================================== *
+    /* ================================================================== *
      * 6. WebGL renderer: procedural sky, lakeside field, the airframe,
      *    smoke trails and four camera views.
      * ================================================================== */
@@ -2848,7 +2848,7 @@ void main() {
     const VIEW_MODES = ['chase', 'spectator', 'orbit'];
     const VIEW_LABEL = { chase: 'view.chase', spectator: 'view.spectator', orbit: 'view.orbit' };
 
-﻿﻿    /* ================================================================== *
+﻿    /* ================================================================== *
      * 7. Panel UI — built around the motion logic, not the trim details.
      * ================================================================== */
     const ReactBase = (React && React.Component) ? React.Component : (function () {
@@ -3850,7 +3850,7 @@ void main() {
 }
 `;
 
-﻿    /* ================================================================== *
+    /* ================================================================== *
      * 8. Registration
      * ================================================================== */
     const plugin = {

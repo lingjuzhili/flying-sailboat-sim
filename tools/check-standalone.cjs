@@ -1,4 +1,4 @@
-﻿/**
+/**
  * Real-browser check of the standalone page (Microsoft Edge, headless).
  *
  *   node tools/check-standalone.cjs

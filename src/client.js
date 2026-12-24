@@ -1,4 +1,4 @@
-﻿/**
+/**
  * 飞行帆船样机 — Flying Sailboat Prototype (3D)
  *
  * A self-contained DSH Web client plugin. Everything the user sees is generated

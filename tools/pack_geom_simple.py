@@ -1,4 +1,4 @@
-﻿"""Split 模拟器简化模型.STL (11.7k triangles) into its parts and pack it.
+"""Split 模拟器简化模型.STL (11.7k triangles) into its parts and pack it.
 
 CAD frame: X span (centre 700), Y up (64 .. 2106), Z length (bow at +Z, 0..2047).
 Body frame: X starboard, Y up, Z aft, CG at the origin.
